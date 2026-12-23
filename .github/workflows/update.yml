@@ -1,0 +1,18 @@
+name: Update exam notifications
+on:
+  schedule:
+    - cron: "30 2 * * *"   # 8:00 AM India time (may start late)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 update.py
+      - run: |
+          git config user.name "exam-bot"
+          git config user.email "exam-bot@users.noreply.github.com"
+          git add notifications.json seen.json
+          git diff --cached --quiet || (git commit -m "Update notifications" && git push)
